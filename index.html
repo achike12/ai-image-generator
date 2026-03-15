@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🔥 Advanced AI Image Generator</title>
+<style>
+body{
+background:#0b0b0b;
+color:white;
+font-family:Arial, sans-serif;
+margin:0;padding:0;text-align:center;
+}
+h1{color:#00ffaa;margin:20px;}
+input, select, button{
+padding:10px;margin:10px;border-radius:5px;border:none;font-size:16px;
+}
+button{cursor:pointer;}
+#gallery{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+padding:20px;
+}
+img{width:100%;border-radius:10px;}
+.card{position:relative;}
+.download-btn, .share-btn{
+position:absolute;bottom:10px;padding:5px 10px;border:none;border-radius:5px;cursor:pointer;opacity:0.8;
+}
+.download-btn{right:10px;background:#ff004c;color:white;}
+.share-btn{left:10px;background:#00ffaa;color:black;}
+.download-btn:hover, .share-btn:hover{opacity:1;}
+#loader{
+position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+background:#111;padding:20px;border-radius:10px;display:none;
+color:#00ffaa;font-size:18px;
+}
+#search-gallery{padding:10px;width:250px;margin-bottom:20px;}
+</style>
+</head>
+<body>
+
+<h1>🔥 Advanced AI Image Generator</h1>
+
+<input id="prompt" placeholder="Type your prompt here">
+<br>
+<select id="style">
+<option value="realistic">Realistic</option>
+<option value="anime">Anime</option>
+<option value="cyberpunk">Cyberpunk</option>
+<option value="fantasy">Fantasy</option>
+<option value="cartoon">Cartoon</option>
+</select>
+<br>
+<input type="number" id="numImages" placeholder="Number of images" min="1" max="10" value="4">
+<br>
+<button onclick="generateImages()">Generate Images</button>
+<br>
+<input id="search-gallery" placeholder="Search in gallery...">
+
+<div id="loader">Generating images...</div>
+<div id="gallery"></div>
+
+<script>
+let galleryArr = []
+
+async function generateImages(){
+let prompt=document.getElementById("prompt").value
+let style=document.getElementById("style").value
+let num=parseInt(document.getElementById("numImages").value)||4
+if(!prompt){alert("Please type a prompt!"); return;}
+let loader=document.getElementById("loader")
+loader.style.display="block"
+
+let urls=[]
+for(let i=1;i<=num;i++){
+let url=`https://image.pollinations.ai/prompt/${encodeURIComponent(style+" "+prompt+" image "+i)}`
+urls.push(url)
+}
+
+loader.style.display="none"
+urls.forEach(u=>{
+let div=document.createElement("div")
+div.className="card"
+let img=document.createElement("img")
+img.src=u
+div.appendChild(img)
+
+// Download button
+let dlBtn=document.createElement("button")
+dlBtn.innerText="Download"
+dlBtn.className="download-btn"
+dlBtn.onclick=()=>{window.open(u)}
+div.appendChild(dlBtn)
+
+// Share button
+let shBtn=document.createElement("button")
+shBtn.innerText="Share"
+shBtn.className="share-btn"
+shBtn.onclick=()=>{navigator.clipboard.writeText(u); alert("Link copied!")}
+div.appendChild(shBtn)
+
+document.getElementById("gallery").prepend(div)
+
+// Save in local history
+galleryArr.unshift({prompt:prompt,style:style,url:u})
+localStorage.setItem("galleryHistory",JSON.stringify(galleryArr))
+})
+}
+
+// Load saved gallery
+window.onload=function(){
+let saved=JSON.parse(localStorage.getItem("galleryHistory")||"[]")
+galleryArr=saved
+saved.forEach(item=>{
+let div=document.createElement("div")
+div.className="card"
+let img=document.createElement("img")
+img.src=item.url
+div.appendChild(img)
+let dlBtn=document.createElement("button")
+dlBtn.innerText="Download"
+dlBtn.className="download-btn"
+dlBtn.onclick=()=>{window.open(item.url)}
+div.appendChild(dlBtn)
+let shBtn=document.createElement("button")
+shBtn.innerText="Share"
+shBtn.className="share-btn"
+shBtn.onclick=()=>{navigator.clipboard.writeText(item.url); alert("Link copied!")}
+div.appendChild(shBtn)
+document.getElementById("gallery").appendChild(div)
+})
+}
+
+// Gallery search
+document.getElementById("search-gallery").addEventListener("input",function(){
+let value=this.value.toLowerCase()
+document.querySelectorAll("#gallery .card").forEach((card,i)=>{
+if(galleryArr[i].prompt.toLowerCase().includes(value) || galleryArr[i].style.toLowerCase().includes(value)){
+card.style.display="block"
+}else{
+card.style.display="none"
+}
+})
+})
+</script>
+
+</body>
+</html>
